@@ -1,0 +1,206 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Builder {
+  id                 String      @id @default(uuid())
+  builderIdFormatted String      @unique @map("builder_id_formatted")
+  name               String
+  type               String
+  regNumber          String?     @map("reg_number")
+  ntn                String?
+  strn               String?
+  yearEstablished    Int?        @map("year_established")
+  status             String      @default("ACTIVE")
+  projectLimit       Int         @default(1) @map("project_limit")
+  bankName           String?     @map("bank_name")
+  accountTitle       String?     @map("account_title")
+  accountNumber      String?     @map("account_number")
+  createdAt          DateTime    @default(now()) @map("created_at")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+  inventory          Inventory[]
+  investors          Investor[]
+  projects           Project[]
+  users              User[]
+
+  @@map("builders")
+}
+
+model Project {
+  id                 String       @id @default(uuid())
+  projectIdFormatted String       @unique @map("project_id_formatted")
+  name               String
+  type               String
+  launchStatus       String       @map("launch_status")
+  possessionStatus   String       @map("possession_status")
+  nocStatus          String?      @map("noc_status")
+  totalLandArea      Decimal?     @map("total_land_area")
+  description        String?
+  city               String
+  area               String
+  address            String?
+  builderId          String       @map("builder_id")
+  createdAt          DateTime     @default(now()) @map("created_at")
+  updatedAt          DateTime     @updatedAt @map("updated_at")
+  inventory          Inventory[]
+  landDetails        LandDetail[]
+  phases             Phase[]
+  builder            Builder      @relation(fields: [builderId], references: [id])
+
+  @@unique([name, builderId])
+  @@map("projects")
+}
+
+model Phase {
+  id        String  @id @default(uuid())
+  name      String
+  projectId String  @map("project_id")
+  blocks    Block[]
+  project   Project @relation(fields: [projectId], references: [id])
+
+  @@map("phases")
+}
+
+model Block {
+  id        String      @id @default(uuid())
+  name      String
+  phaseId   String      @map("phase_id")
+  phase     Phase       @relation(fields: [phaseId], references: [id])
+  inventory Inventory[]
+
+  @@map("blocks")
+}
+
+model Inventory {
+  id              String        @id @default(uuid())
+  unitIdFormatted String        @unique @map("unit_id_formatted")
+  unitType        String        @map("unit_type")
+  unitNumber      String        @map("unit_number")
+  status          String        @default("AVAILABLE")
+  attributes      String?
+  price           Decimal
+  bookingAmount   Decimal       @map("booking_amount")
+  installmentPlan String?       @map("installment_plan")
+  projectId       String        @map("project_id")
+  builderId       String        @map("builder_id")
+  blockId         String?       @map("block_id")
+  investorId      String?       @map("investor_id")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  bookings        Booking[]
+  investor        Investor?     @relation(fields: [investorId], references: [id])
+  block           Block?        @relation(fields: [blockId], references: [id])
+  builder         Builder       @relation(fields: [builderId], references: [id])
+  project         Project       @relation(fields: [projectId], references: [id])
+  transferLogs    TransferLog[]
+
+  @@map("inventory")
+}
+
+model Investor {
+  id                  String      @id @default(uuid())
+  investorIdFormatted String      @unique @map("investor_id_formatted")
+  name                String
+  cnic                String?
+  investmentAmount    Decimal?    @map("investment_amount")
+  sharePercentage     Decimal?    @map("share_percentage")
+  builderId           String      @map("builder_id")
+  createdAt           DateTime    @default(now()) @map("created_at")
+  assignedInventory   Inventory[]
+  builder             Builder     @relation(fields: [builderId], references: [id])
+
+  @@map("investors")
+}
+
+model LandDetail {
+  id        String   @id @default(uuid())
+  location  String
+  area      Decimal
+  price     Decimal
+  date      DateTime
+  projectId String   @map("project_id")
+  project   Project  @relation(fields: [projectId], references: [id])
+
+  @@map("land_details")
+}
+
+model Booking {
+  id             String        @id @default(uuid())
+  customerName   String        @map("customer_name")
+  customerCnic   String?       @map("customer_cnic")
+  customerPhone  String?       @map("customer_phone")
+  amountReceived Decimal       @map("amount_received")
+  paymentMode    String        @map("payment_mode")
+  receiptNo      String?       @map("receipt_no")
+  holdExpiresAt  DateTime?     @map("hold_expires_at")
+  unitId         String        @map("unit_id")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  unit           Inventory     @relation(fields: [unitId], references: [id])
+  installments   Installment[]
+  payments       Payment[]
+
+  @@map("bookings")
+}
+
+model Payment {
+  id          String   @id @default(uuid())
+  amount      Decimal
+  paymentDate DateTime @default(now()) @map("payment_date")
+  paymentMode String   @map("payment_mode")
+  receiptNo   String?  @map("receipt_no")
+  description String?
+  bookingId   String   @map("booking_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  booking     Booking  @relation(fields: [bookingId], references: [id])
+
+  @@map("payments")
+}
+
+model TransferLog {
+  id           String    @id @default(uuid())
+  fromCustomer String    @map("from_customer")
+  toCustomer   String    @map("to_customer")
+  fromCnic     String?   @map("from_cnic")
+  toCnic       String?   @map("to_cnic")
+  transferFee  Decimal?  @map("transfer_fee")
+  date         DateTime  @default(now())
+  unitId       String    @map("unit_id")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  unit         Inventory @relation(fields: [unitId], references: [id])
+
+  @@map("transfer_logs")
+}
+
+model Installment {
+  id         String   @id @default(uuid())
+  dueDate    DateTime @map("due_date")
+  amount     Decimal
+  status     String   @default("PENDING")
+  paidAmount Decimal  @default(0) @map("paid_amount")
+  bookingId  String   @map("booking_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  booking    Booking  @relation(fields: [bookingId], references: [id])
+
+  @@map("installments")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String?
+  name      String?
+  role      String   @default("STAFF")
+  builderId String?  @map("builder_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  builder   Builder? @relation(fields: [builderId], references: [id])
+
+  @@map("users")
+}

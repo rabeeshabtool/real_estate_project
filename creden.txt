@@ -1,0 +1,45 @@
+--------------------------------------------------------------------------------
+SUPER ADMIN
+--------------------------------------------------------------------------------
+Role: SUPER_ADMIN
+Email: admin@scitforte.com
+Password: adminpassword123
+Access: Full system access, all builders, all dashboards.
+Splash Screen: "Scit Forte"
+
+--------------------------------------------------------------------------------
+BUILDER ADMIN
+--------------------------------------------------------------------------------
+Builder: Kings Builders
+Role: BUILDER_ADMIN
+Email: admin@kingsbuilders.com
+Password: adminpassword123
+Access: Kings Builders Dashboard only.
+Splash Screen: "Kings Builders"
+
+--------------------------------------------------------------------------------
+BUILDER SUB-ACCOUNTS (Kings Builders)
+--------------------------------------------------------------------------------
+1. ACCOUNTANT
+   Role: STAFF (Permission: Accounts)
+   Email: accountant@kingsbuilders.com
+   Password: accpassword123
+   Access: Kings Builders -> Accounts Module only.
+   Splash Screen: "Kings Builders"
+
+2. JUNIOR USER
+   Role: STAFF (Permission: View Only)
+   Email: junior@kingsbuilders.com
+   Password: junpassword123
+   Access: Kings Builders -> Limited View.
+   Splash Screen: "Kings Builders"
+
+--------------------------------------------------------------------------------
+OTHER BUILDER (Demo)
+--------------------------------------------------------------------------------
+Builder: Urban Developers
+Role: BUILDER_ADMIN
+Email: admin@urbandevelopers.com
+Password: urbanpassword123
+Access: Urban Developers Dashboard only.
+Splash Screen: "Urban Developers"

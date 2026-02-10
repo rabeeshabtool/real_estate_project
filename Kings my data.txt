@@ -1,0 +1,24 @@
+Frontend
+Framework: Next.js 15.1 (using the App Router).
+
+Library: React 19.
+Styling: Tailwind CSS 4 (latest version with modern features).
+UI Components: Radix UI (primitives for accessible components like Dialogs, Selects, and Dropdowns), likely integrated via shadcn/ui.
+Icons: Lucide React.
+Form Handling: React Hook Form with @hookform/resolvers.
+Validation: Zod (used for both frontend form validation and backend schema validation).
+
+Backend
+Server Logic: Next.js Server Actions (and Route Handlers).
+Runtime: Node.js.
+Language: TypeScript.
+
+Database & ORM
+Database: PostgreSQL (specified as the provider in the Prisma schema).
+ORM (Object-Relational Mapper): Prisma 7.2, which manages the database schema and provides a type-safe client for data operations.
+Architecture Highlights
+Monorepo-style: The frontend and backend are unified within the Next.js app directory.
+Type Safety: End-to-end type safety using TypeScript and Prisma.
+Modern Styling: Uses the latest Tailwind CSS 4 setup for high-performance styling.
+
+
